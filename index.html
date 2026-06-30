@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dziennik 29 — klucze i podpowiedzi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e3cf9f;
+    --paper-2:#d6bd87;
+    --ink:#3a2c1a;
+    --ink-soft:#6b5740;
+    --line:#bda878;
+    --accent:#8a3324;      /* sealing-wax red */
+    --accent-soft:#b5654a;
+    --gold:#9c7a2e;
+    --shadow:rgba(60,42,20,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    font-family:'EB Garamond', Georgia, 'Times New Roman', serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,250,235,.18), transparent 55%),
+      radial-gradient(ellipse at 80% 90%, rgba(110,80,35,.16), transparent 55%),
+      var(--paper);
+    background-attachment:fixed;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:42px 22px 80px}
+
+  .sheet{
+    background:linear-gradient(180deg,var(--paper) 0%, var(--paper-2) 100%);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 1px 0 #fff8 inset, 0 14px 40px -18px var(--shadow);
+    padding:38px 34px 34px;
+    position:relative;
+  }
+  .sheet::after{ /* faint binding line */
+    content:"";position:absolute;top:14px;bottom:14px;left:20px;width:1px;
+    background:repeating-linear-gradient(var(--accent-soft) 0 6px, transparent 6px 12px);opacity:.25;
+  }
+
+  h1{font-weight:600;letter-spacing:.04em;margin:.1em 0 .15em;font-size:2.4rem}
+  .sub{font-style:italic;color:var(--ink-soft);margin:0 0 1.4em}
+  .eyebrow{font-family:'Special Elite',monospace;letter-spacing:.18em;text-transform:uppercase;
+    font-size:.72rem;color:var(--accent);margin-bottom:.4em}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+    font-family:'Special Elite',monospace;font-size:.74rem;letter-spacing:.12em;color:var(--ink-soft)}
+  .topbar a{color:var(--ink-soft);text-decoration:none;border-bottom:1px dotted var(--ink-soft)}
+  .topbar a:hover{color:var(--accent)}
+  .counter{text-transform:uppercase}
+
+  .riddle-no{font-family:'Special Elite',monospace;font-size:1rem;color:var(--accent);letter-spacing:.1em}
+  .riddle-title{font-size:3.1rem;font-weight:600;margin:.05em 0 .1em;line-height:1}
+  .prompt{color:var(--ink-soft);font-style:italic;margin:.2em 0 1.4em}
+
+  .field{display:flex;gap:10px;margin:0 0 6px}
+  input[type=text]{
+    flex:1;font-family:inherit;font-size:1.25rem;color:var(--ink);
+    background:#f0e2bf;border:1px solid var(--line);border-radius:3px;
+    padding:12px 14px;outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=text]:focus{border-color:var(--accent-soft);box-shadow:0 0 0 3px rgba(138,51,36,.12)}
+  button{
+    font-family:'Special Elite',monospace;font-size:.85rem;letter-spacing:.06em;cursor:pointer;
+    border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    padding:12px 20px;border-radius:3px;transition:transform .08s, background .2s, opacity .2s;
+  }
+  button:hover{background:#1f160c}
+  button:active{transform:translateY(1px)}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  button.ghost:hover{background:#0000000a;color:var(--accent)}
+  button:disabled{opacity:.35;cursor:not-allowed}
+
+  .feedback{min-height:1.4em;font-style:italic;margin:.3em 0 0;color:var(--accent)}
+  .shake{animation:shake .4s}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+    30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+  /* hints */
+  .hints{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+  .hints h3{font-family:'Special Elite',monospace;font-size:.8rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 12px}
+  .hint{margin:0 0 12px}
+  .hint .confirm{font-style:italic;color:var(--ink-soft);margin-bottom:6px}
+  .hint .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .hint .text{
+    background:#ecdcb4;border:1px dashed var(--accent-soft);border-radius:3px;
+    padding:12px 14px;font-style:italic;color:var(--ink);
+    animation:fade .4s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .hint .label{font-family:'Special Elite',monospace;font-size:.72rem;letter-spacing:.1em;
+    color:var(--accent);display:block;margin-bottom:4px;text-transform:uppercase}
+
+  /* key reveal — wax seal */
+  .key-box{
+    margin-top:26px;text-align:center;padding:26px 20px;
+    background:radial-gradient(circle at 50% 30%, #f4e7c2, #e1c994);
+    border:1px solid var(--gold);border-radius:4px;animation:fade .5s ease;
+    box-shadow:0 10px 30px -16px var(--shadow);
+  }
+  .key-box .lead{font-family:'Special Elite',monospace;font-size:.74rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--gold)}
+  .key-box .key{font-size:2.6rem;font-weight:600;color:var(--accent);letter-spacing:.06em;margin:.15em 0 .1em}
+  .key-box .done{font-style:italic;color:var(--ink-soft)}
+
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:30px}
+
+  /* start screen */
+  .hero{text-align:center;padding:18px 0 8px}
+  .hero .quill{font-size:2.6rem}
+  .start-btn{font-size:1.05rem;padding:16px 42px;margin-top:10px;
+    background:var(--accent);border-color:var(--accent)}
+  .start-btn:hover{background:#6f281d}
+  .resume{margin-top:14px}
+  .resume button{font-size:.78rem;padding:8px 16px}
+  .note{font-size:.86rem;color:var(--ink-soft);font-style:italic;margin-top:26px;
+    border-top:1px dotted var(--line);padding-top:14px}
+  .grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}
+  .grid a{font-family:'Special Elite',monospace;font-size:.72rem;width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;text-decoration:none;
+    color:var(--ink-soft);border:1px solid var(--line);border-radius:3px;background:#ecdcb4}
+  .grid a:hover{border-color:var(--accent-soft);color:var(--accent)}
+  .grid a.solved{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .reset{margin-top:18px;text-align:center}
+  .reset button{font-size:.7rem;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="sheet" id="app"></div></div>
+
+<script>
+const RIDDLES = [{"n": 0, "accepted": ["29"], "key": "brawo", "hints": []}, {"n": 1, "accepted": ["kawa"], "key": "torbiel", "hints": ["Ten ślad mi coś przypomina…", "Nie herbata"]}, {"n": 2, "accepted": ["glob"], "key": "szyny", "hints": ["Obróć książkę do góry nogami", "Na jakie litery składają się cyfry?"]}, {"n": 3, "accepted": ["piramida"], "key": "czerwień", "hints": ["Znajdź współrzędne", "Chefrena, Cheopsa, Mykerinosa etc."]}, {"n": 4, "accepted": ["różowy"], "key": "wataha", "hints": ["Rozwiąż rebus", "1 tor to część szyn"]}, {"n": 5, "accepted": ["8461259"], "key": "żelazo", "hints": ["Poruszaj się po spirali do środka", "Podaj ciąg liczbowy"]}, {"n": 6, "accepted": ["2689"], "key": "cynk", "hints": ["Liczba π", "Co jest nie tak z tą liczbą?"]}, {"n": 7, "accepted": ["63960"], "key": "iluzja", "hints": ["Sprawdź liczby atomowe", "Wykonaj równanie"]}, {"n": 8, "accepted": ["obsydian"], "key": "nie", "hints": ["Przejdź labirynt", "Zaczynasz w O, kończysz na N"]}, {"n": 9, "accepted": ["39itfco"], "key": "pyta", "hints": ["Sprawdź znaczenie skrótu FRCDG", "Ile km od wieży znajduje się to lotnisko?"]}, {"n": 10, "accepted": ["William Szekspir"], "key": "strach", "hints": ["(…), oto jest pytanie", "Jak brzmi nazwisko autora?"]}, {"n": 11, "accepted": ["powstanie"], "key": "odwar", "hints": ["QWERTY", "Popatrz na klawiaturę i dopasuj symbole"]}, {"n": 12, "accepted": ["waluta"], "key": "bomba", "hints": ["Rozwiąż sudoku i sprawdź, na jakie cyfry składają się A. B. i C.", "Weź wskazane litery z 3 kluczy"]}, {"n": 13, "accepted": ["bombardowanie"], "key": "gaz", "hints": ["Zwróć uwagę na {zlkuc.11}", "Złóż klucze w jedno słowo"]}, {"n": 14, "accepted": ["niebo"], "key": "motyka", "hints": ["Sprawdź alfabet Braille'a"]}, {"n": 15, "accepted": ["mysz"], "key": "syrena", "hints": ["Połącz kropki", "Malutkie zwierzątko z ogonem"]}, {"n": 16, "accepted": ["kometa"], "key": "lot", "hints": ["Klucz 14 zawiera 5 z 6 liter rozwiązania", "W rozwiązaniu występuje litera „E”"]}, {"n": 17, "accepted": ["Mars"], "key": "dopalacz", "hints": ["Układ słoneczny", "Moją Wolę Znaj Matole, Jak Się Uprę Nie (Pozwolę)"]}, {"n": 18, "accepted": ["bezmiar"], "key": "molekuła", "hints": ["Pochyl książkę i przyjrzyj się dokładnie"]}, {"n": 19, "accepted": ["18"], "key": "lustro", "hints": ["Licz od 0: między literami D-M jest 11 znaków", "Ile znaków brakuje między kolejnymi literami kluczy?"]}, {"n": 20, "accepted": ["355429568"], "key": "port", "hints": []}, {"n": 21, "accepted": ["wiedza"], "key": "stos", "hints": ["Szyfr Arnolda", "Linijka-słowo-litera"]}, {"n": 22, "accepted": ["277"], "key": "pionki", "hints": ["Połącz litery w sylaby", "1-2, 2-3, 1-3"]}, {"n": 23, "accepted": ["398524"], "key": "deficyt", "hints": ["Doprowadź konia do celu (L)", "Podaj ciąg liczbowy ruchu"]}, {"n": 24, "accepted": ["automat"], "key": "jedwab", "hints": ["Użyj wskazówki z książki", "Tak, to tak proste 😉"]}, {"n": 25, "accepted": ["10,164"], "key": "siedem", "hints": ["Π*φ*2", "Oblicz równanie"]}, {"n": 26, "accepted": ["Schrodinger"], "key": "dwa", "hints": ["Poszukaj hasła, na które wskazuje obrazek na środku", "Martwy-żywy kot"]}, {"n": 27, "accepted": ["131639"], "key": "pięć", "hints": ["Podziel sektory na 3 równe części i poszukaj wzorca", "2x czaszka = 23; 1x żebro = 15; 2x stopa = 26"]}, {"n": 28, "accepted": ["358"], "key": "tlen", "hints": ["Wyświetlacz siedmiosegmentowy", "Zsumuj wartość kluczy z wyświetlacza"]}, {"n": 29, "accepted": ["88128"], "key": "prom", "hints": ["Użyj latarki w telefonie w odpowiedni sposób", "Ważna jest pierwsza zacieniona liczba (AxBxC)"]}, {"n": 30, "accepted": ["19876"], "key": "etap", "hints": ["Spróbuj zagiąć prawy górny róg odpowiednich stron", "Jaką liczbę widzisz?"]}, {"n": 31, "accepted": ["nowa"], "key": "grzbiet", "hints": ["Dopasuj symbole do liter", "M to do góry nogami W"]}, {"n": 32, "accepted": ["ndg"], "key": "rozpad", "hints": ["Litery wiążą się z upływem czasu", "PWŚCPS_ (7), JDTCPSSO9_ (10), SLMKMCLSWPL_(12)"]}, {"n": 33, "accepted": ["498321"], "key": "lina", "hints": ["Zwróć uwagę na dodatkowe linie na krawędziach", "Czytaj góra-dół i lewa-prawa (4 cyfry)"]}, {"n": 34, "accepted": ["klucz"], "key": "długopis", "hints": ["To mi przypomina jakiś kształt…", "Przekręć głowę w prawo i przyjrzyj się uważnie, co to za kształt"]}, {"n": 35, "accepted": ["pomoc"], "key": "dzień", "hints": ["Spróbuj spojrzeć pod światło", "Weź stronę z zagadką i następującą po niej"]}, {"n": 36, "accepted": ["punkt"], "key": "on", "hints": ["Kod Morse'a", "Jeżeli słowo nie ma sensu, obróć książkę"]}, {"n": 37, "accepted": ["pentagon"], "key": "ostatni", "hints": ["Zwróć uwagę na języki", "Przetłumacz każdy klucz na odpowiedni język"]}, {"n": 38, "accepted": ["1332450"], "key": "płaz", "hints": ["Poszukaj symboli na stronach z numerem zagadki", "Użyj równania, aby uzyskać wynik"]}, {"n": 39, "accepted": ["sens"], "key": "akr", "hints": ["Trzeba je jakoś połączyć..", "Zegnij stronę tak, aby symbol na górze był cały"]}, {"n": 40, "accepted": ["pałkarz"], "key": "parzyste", "hints": ["Koła w zębatce działają naprzemienne", "Spróbuj zrobić to samo z literami kluczy"]}, {"n": 41, "accepted": ["91682"], "key": "lipa", "hints": ["Wyświetlacz siedmiosegmentowy", "Nanieś wzorzec z dołu na siatkę i sprawdź, co widzisz"]}, {"n": 42, "accepted": ["czpi"], "key": "liść", "hints": ["Te cyfry na coś wskazują…", "Jakie dni tygodnia odpowiadają tym datom?"]}, {"n": 43, "accepted": ["10906"], "key": "odwrotnie", "hints": ["Zwróć uwagę, że część liczby jest pogrubiona, część nie – co osobno mogą oznaczać?", "Kości + czaszka = 12; I = 1"]}, {"n": 44, "accepted": ["gdpg"], "key": "uskok", "hints": ["Zwróć uwagę na kierunki", "Lewa, Prawa, Góra, Dół"]}, {"n": 45, "accepted": ["548208"], "key": "obłok", "hints": ["W którą liczbę uderzy ostatnie koło?", "Pamiętaj, że koło zębate, które obraca się zgodnie z ruchem wskazówek zegara, powoduje, że drugie koło zębate obraca się przeciwnie do ruchu wskazówek zegara"]}, {"n": 46, "accepted": ["1492928529"], "key": "światła", "hints": ["BARK: 8, BIODRO: 8", "B=8, S=4…"]}, {"n": 47, "accepted": ["kosmos"], "key": "wiek", "hints": ["Znajdź 3 różnice (współrzędne góra-dół)", "KO…"]}, {"n": 48, "accepted": ["392126"], "key": "eon", "hints": ["Rozwiąż zagadkę na podstawie tekstu i przyjrzyj się symbolom obok"]}, {"n": 49, "accepted": ["0976752"], "key": "chód", "hints": ["Gdzieś już widziałem/am te symbole…", "Jaka jest wartość liczbowa dla kluczy poniżej?"]}, {"n": 50, "accepted": ["1079"], "key": "zwierzę", "hints": ["I, V, X, L, C, D, M", "Przesuń i dodaj symbole z co drugiego rzędu"]}, {"n": 51, "accepted": ["2473"], "key": "słońce", "hints": ["Zwróć uwagę na schemat i na to, co jest istotne", "~_~_~_~"]}, {"n": 52, "accepted": ["1969"], "key": "głos", "hints": ["Na co składają się przeciwieństwa?", "Podaj rok"]}, {"n": 53, "accepted": ["goniec"], "key": "lód", "hints": ["Zacieniuj odpowiednie pola i sprawdź, co przedstawia obrazek", "Jaka figura znajduje się {klucz26} {klucz22} dalej?"]}, {"n": 54, "accepted": ["426"], "key": "ciepło", "hints": ["Znajdź elementy zagadki w obrazkach", "Do jakich cyfr się odwołują?"]}, {"n": 55, "accepted": ["209808"], "key": "wodór", "hints": ["Znajdź klucze wraz z numeracją", "Użyj równania i podaj wynik"]}, {"n": 56, "accepted": ["tlen"], "key": "oni nas widzą", "hints": ["H2O", "Co pozostaje po odjęciu wodoru, w stanie lotnym?"]}, {"n": 57, "accepted": ["kaktus"], "key": "znak", "hints": ["Skala nie ma znaczenia", "Spróbuj narysować na kartce w kratkę"]}, {"n": 58, "accepted": ["duch", "pacman"], "key": "jard", "hints": ["Coś w rodzaju malowania po numerach", "Użyj kolorowych kredek i zobacz, co przedstawia obraz"]}, {"n": 59, "accepted": ["najazd"], "key": "rok", "hints": ["Jak grawitacja oddziałuje na litery?", "Pozbądź się 2 liter i zamień je miejscami"]}, {"n": 60, "accepted": ["145"], "key": "wenus", "hints": ["Zwróć uwagę na lewy dolny róg podczas kartkowania", "Ruch kropki sugeruje schemat poruszania się"]}, {"n": 61, "accepted": ["równowaga"], "key": "monolit", "hints": ["Poszukaj hasła „74min”", "Przyłóż i zobacz, jakie hasło jest na obrzeżu"]}, {"n": 62, "accepted": ["224,6"], "key": "myśl", "hints": ["Poszukaj hasła, które wynika z klucza", "~~~’~"]}, {"n": 63, "accepted": ["oni to my"], "key": "", "hints": ["Wróć do zagadki nr 16"]}];
+
+/* ---------- progress persistence ---------- */
+const STORE='dziennik29_progress';
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{solved:{},hints:{}}}catch(e){return{solved:{},hints:{}}}}
+function save(s){try{localStorage.setItem(STORE,JSON.stringify(s))}catch(e){}}
+let state=load();
+
+/* ---------- answer normalisation ---------- */
+function norm(s){
+  return (s||'').toString().toLowerCase()
+    .replace(/ł/g,'l')
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/,/g,'.')
+    .replace(/\s+/g,' ').trim();
+}
+function isCorrect(r,val){
+  const v=norm(val);
+  return r.accepted.some(a=>norm(a)===v);
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.replace(/^#\/?/,'');
+  if(h==='') return {view:'start'};
+  const n=parseInt(h,10);
+  if(!isNaN(n)&&n>=0&&n<RIDDLES.length) return {view:'riddle',n};
+  return {view:'start'};
+}
+window.addEventListener('hashchange',render);
+
+function go(hash){location.hash=hash}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- render ---------- */
+function render(){
+  const r=route();
+  const app=document.getElementById('app');
+  if(r.view==='start'){app.innerHTML=startHTML();bindStart();}
+  else{app.innerHTML=riddleHTML(r.n);bindRiddle(r.n);}
+  window.scrollTo(0,0);
+}
+
+function startHTML(){
+  const solvedCount=Object.keys(state.solved).length;
+  const grid=RIDDLES.map(r=>`<a class="${state.solved[r.n]?'solved':''}" href="#/${r.n}">${r.n}</a>`).join('');
+  const resume = solvedCount>0
+    ? `<div class="resume"><span class="counter">Rozwiązane: ${solvedCount} / ${RIDDLES.length}</span></div>` : '';
+  return `
+    <div class="hero">
+      <div class="eyebrow">Notatnik śledczego</div>
+      <div class="quill">🖋️</div>
+      <h1>Dziennik 29</h1>
+      <p class="sub">Klucze, podpowiedzi i hasła kodowe</p>
+      <button class="start-btn" id="startBtn">Rozpocznij</button>
+      ${resume}
+    </div>
+    <p class="note">Zagadki znajdziesz w książce. Tutaj wpisujesz rozwiązanie — w nagrodę
+    otrzymasz hasło kodowe. Jeśli utkniesz, możesz odkryć podpowiedzi.</p>
+    <div class="grid">${grid}</div>
+    <div class="reset"><button class="ghost" id="resetBtn">Wyczyść postęp</button></div>`;
+}
+
+function bindStart(){
+  document.getElementById('startBtn').onclick=()=>go('#/0');
+  document.getElementById('resetBtn').onclick=()=>{
+    if(confirm('Na pewno wyczyścić cały zapisany postęp?')){state={solved:{},hints:{}};save(state);render();}
+  };
+}
+
+function riddleHTML(n){
+  const r=RIDDLES[n];
+  const solved=!!state.solved[n];
+  const prev=n>0?`<button class="ghost" id="prev">← Poprzednia</button>`:`<button class="ghost" disabled>← Poprzednia</button>`;
+  const next=n<RIDDLES.length-1?`<button class="ghost" id="next">Następna →</button>`:`<button class="ghost" disabled>Koniec</button>`;
+
+  let answerArea;
+  if(solved){
+    answerArea=keyHTML(r);
+  }else{
+    answerArea=`
+      <div class="field">
+        <input type="text" id="ans" placeholder="Wpisz rozwiązanie…" autocomplete="off" autofocus>
+        <button id="check">Sprawdź</button>
+      </div>
+      <p class="feedback" id="fb"></p>`;
+  }
+
+  const hints = r.hints.length ? hintsHTML(n,r) : '';
+
+  return `
+    <div class="topbar">
+      <a href="#/">↩ Spis zagadek</a>
+      <span class="counter">Zagadka ${n} / ${RIDDLES.length-1}</span>
+    </div>
+    <div class="riddle-no">Zagadka nr</div>
+    <div class="riddle-title">${n}</div>
+    <p class="prompt">${solved?'Hasło odgadnięte.':'Rozwiąż zagadkę z książki i wpisz odpowiedź.'}</p>
+    ${answerArea}
+    ${hints}
+    <div class="nav">${prev}${next}</div>`;
+}
+
+function keyHTML(r){
+  if(!r.key){
+    return `<div class="key-box">
+      <div class="lead">★ Finał ★</div>
+      <div class="key">oni to my</div>
+      <div class="done">Gratulacje — dotarłeś do końca Dziennika 29.</div>
+    </div>`;
+  }
+  return `<div class="key-box">
+    <div class="lead">Hasło kodowe</div>
+    <div class="key">${esc(r.key)}</div>
+    <div class="done">Brawo — zagadka rozwiązana.</div>
+  </div>`;
+}
+
+function hintsHTML(n,r){
+  const revealed=state.hints[n]||0;
+  const items=r.hints.map((h,i)=>{
+    if(i<revealed){
+      return `<div class="hint"><span class="label">Podpowiedź ${i+1}</span>
+        <div class="text">${esc(h)}</div></div>`;
+    }
+    if(i===revealed){
+      return `<div class="hint" data-i="${i}">
+        <div class="actions">
+          <button class="ghost hint-ask" data-i="${i}">Odkryj podpowiedź ${i+1}</button>
+        </div></div>`;
+    }
+    return `<div class="hint"><button class="ghost" disabled>Podpowiedź ${i+1} (zablokowana)</button></div>`;
+  }).join('');
+  return `<div class="hints"><h3>Podpowiedzi (${revealed}/${r.hints.length})</h3>${items}</div>`;
+}
+
+function bindRiddle(n){
+  const r=RIDDLES[n];
+  const prev=document.getElementById('prev'); if(prev)prev.onclick=()=>go('#/'+(n-1));
+  const next=document.getElementById('next'); if(next)next.onclick=()=>go('#/'+(n+1));
+
+  const check=document.getElementById('check');
+  if(check){
+    const input=document.getElementById('ans');
+    const fb=document.getElementById('fb');
+    const attempt=()=>{
+      if(isCorrect(r,input.value)){
+        state.solved[n]=true;save(state);render();
+      }else{
+        fb.textContent='To nie to hasło. Spróbuj jeszcze raz.';
+        input.classList.remove('shake');void input.offsetWidth;input.classList.add('shake');
+        input.select();
+      }
+    };
+    check.onclick=attempt;
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')attempt();});
+    setTimeout(()=>input&&input.focus(),50);
+  }
+
+  // hint reveal with confirmation
+  document.querySelectorAll('.hint-ask').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=parseInt(btn.dataset.i,10);
+      const box=btn.closest('.hint');
+      box.innerHTML=`<div class="confirm">Czy na pewno chcesz odkryć podpowiedź ${i+1}?</div>
+        <div class="actions">
+          <button class="hint-yes">Tak, odkryj</button>
+          <button class="ghost hint-no">Nie</button>
+        </div>`;
+      box.querySelector('.hint-yes').onclick=()=>{
+        state.hints[n]=Math.max(state.hints[n]||0,i+1);save(state);render();
+      };
+      box.querySelector('.hint-no').onclick=()=>render();
+    };
+  });
+}
+
+render();
+</script>
+</body>
+</html>

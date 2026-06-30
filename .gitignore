@@ -1,0 +1,6 @@
+# Surowy PDF ze źródłem (odpowiedzi są już wbudowane w index.html)
+*.pdf
+
+# Lokalne śmieci
+.DS_Store
+__pycache__/
